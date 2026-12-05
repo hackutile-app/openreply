@@ -240,17 +240,10 @@ export async function sendPrivateReplyWithButton(
       body: JSON.stringify({
         recipient: { comment_id: commentId },
         message: {
-          attachment: {
-            type: "template",
-            payload: {
-              template_type: "button",
-              // Button template text is capped at 640 chars by Meta.
-              text: text.slice(0, 640),
-              buttons: [
-                { type: "postback", title: buttonTitle.slice(0, 20), payload },
-              ],
-            },
-          },
+          text: text.slice(0, 1000),
+          quick_replies: [
+            { content_type: "text", title: buttonTitle.slice(0, 20), payload },
+          ],
         },
       }),
     }
@@ -284,16 +277,10 @@ export async function sendDirectMessageWithButton(
       body: JSON.stringify({
         recipient: { id: userId },
         message: {
-          attachment: {
-            type: "template",
-            payload: {
-              template_type: "button",
-              text: text.slice(0, 640),
-              buttons: [
-                { type: "postback", title: buttonTitle.slice(0, 20), payload },
-              ],
-            },
-          },
+          text: text.slice(0, 1000),
+          quick_replies: [
+            { content_type: "text", title: buttonTitle.slice(0, 20), payload },
+          ],
         },
       }),
     }
