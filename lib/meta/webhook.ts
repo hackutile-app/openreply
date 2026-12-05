@@ -80,6 +80,7 @@ interface WebhookEntry {
       mid?: string;
       text?: string;
       is_echo?: boolean;
+    quick_reply?: { payload?: string };
       is_deleted?: boolean;
       is_unsupported?: boolean;
       attachments?: Array<{ type?: string }>;
@@ -174,7 +175,8 @@ export function parsePostbackEvents(
 
   for (const entry of payload.entry ?? []) {
     for (const messaging of entry.messaging ?? []) {
-      const postbackPayload = messaging.postback?.payload;
+      const isQuickReplyEcho = Boolean(messaging.message?.is_echo);
+      const postbackPayload = messaging.postback?.payload ?? (isQuickReplyEcho ? undefined : messaging.message?.quick_reply?.payload);
       const userId = messaging.sender?.id;
       const accountId = entry.id ?? messaging.recipient?.id;
 
@@ -186,7 +188,7 @@ export function parsePostbackEvents(
         instagramAccountId: accountId,
         userId,
         payload: postbackPayload,
-        mid: messaging.postback?.mid,
+        mid: messaging.postback?.mid ?? messaging.message?.mid,
       });
     }
   }
@@ -215,7 +217,7 @@ export function parseMessageEvents(
     for (const messaging of entry.messaging ?? []) {
       const message = messaging.message;
       if (!message) continue;
-      if (message.is_echo || message.is_deleted || message.is_unsupported) {
+      if (message.is_echo || message.is_deleted || message.is_unsupported || message.quick_reply?.payload) {
         continue;
       }
 
